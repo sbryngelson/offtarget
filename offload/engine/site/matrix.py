@@ -70,7 +70,31 @@ def _rows() -> list[dict]:
     for f in sorted(SITE_RESULTS.glob("*.jsonl.gz")) if SITE_RESULTS.is_dir() else []:
         with gzip.open(f, "rt") as fh:
             out += [json.loads(x) for x in fh if x.strip()]
+    return current_rows(out, source_shas())
+
+
+def source_shas(cases: list[dict] | None = None) -> dict:
+    """(case, variant) -> the hash run_checks.py stamps on a row (`sha`) for the source the
+    vendor case compiles now (src/, built by build.py). Derived cases are left out: they
+    compile the finding file itself, whose comments change after a run."""
+    if cases is None:
+        cases = json.loads((CHECKS / "cases.json").read_text())
+    import hashlib
+    out = {}
+    for c in cases:
+        for v in ("repro", "control"):
+            p = CHECKS / c[v] if c.get(v) and not c.get("derived") else None
+            if p is not None and p.is_file():
+                out[(c["id"], v)] = hashlib.sha256(p.read_bytes()).hexdigest()[:12]
     return out
+
+
+def current_rows(rows: list[dict], shas: dict) -> list[dict]:
+    """The rows of the program a case compiles now: a row stamped with another source's
+    hash ran an earlier program (a reduced reproducer, an edited control) and says
+    nothing about this one. Rows without a stamp are kept."""
+    return [r for r in rows if not r.get("sha")
+            or shas.get((r.get("case"), r.get("variant", "repro")), r["sha"]) == r["sha"]]
 
 
 def _cases() -> list[dict]:

@@ -3473,12 +3473,12 @@
    "gfx90a"
   ],
   "symptom": "wrong",
-  "expect": "out:lp= 128",
+  "expect": "out:lp= 200",
   "lang": "f90",
   "model": "omp",
   "repro": "src/cce/cce-lastprivate-num-threads-collapse-simd.f90",
   "control": "src/cce/control/cce-lastprivate-num-threads-collapse-simd-control.f90",
-  "control_what": "num_threads(32) removed"
+  "control_what": "num_threads(2) removed"
  },
  {
   "id": "cce-c-flto-offload-dropped",

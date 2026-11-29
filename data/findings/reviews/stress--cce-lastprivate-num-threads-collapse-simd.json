@@ -108,30 +108,23 @@
  "external": [],
  "program_sha": "897bf8cad0fadc0b8318ebf47d78c5cce1f9029034ab6ec1b02ca1d515851a29",
  "instructions": "v2",
- "verdict": "checked",
- "why": "The rules engine accepts the program and afar, of another compiler family, builds and runs it as expected; the expected result comes from another compiler family's run.",
+ "verdict": "open",
+ "why": "Not yet settled: no compiler of another family (GCC does not count) has accepted it. A maintainer's ruling decides it.",
  "mechanical": {
   "rules": "accept",
   "rules_why": [],
   "hazards": [],
-  "witness": "accept",
+  "witness": "same-family",
   "expected": "other-family",
   "outcome": "wrong_answer",
-  "failing": [
-   "cce",
-   "nvhpc"
-  ],
-  "witnesses": [
-   "afar"
-  ],
+  "failing": [],
+  "witnesses": [],
   "expected_from": [
-   "afar",
-   "gcc",
-   "gcc_sm80"
+   "gcc"
   ],
   "front_ends": {},
   "program_sha": "897bf8cad0fadc0b8318ebf47d78c5cce1f9029034ab6ec1b02ca1d515851a29",
-  "inputs": "8b73a1bd2bdb5dab6765480aba8b1dd98a52d5425c8de103a77c97bb2648dc17"
+  "inputs": "9ba3a96884bf4092420a3c75989971009f5d8356c822222dcea5240f9594a7df"
  },
  "advisory": "confirmed",
  "advisory_why": "2 independent readings find the program legal and the result required."

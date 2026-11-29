@@ -1450,3 +1450,31 @@ def test_the_issue_list_carries_public_code_counts_for_its_sort():
     assert (by["z"]["public"], by["z"]["public_similar"]) == (None, None)
     js = (ROOT / "site/static/issues.js").read_text()
     assert "public:" in js and "'public'" in (ROOT / "site/static/query.js").read_text()
+
+
+def test_a_row_of_another_source_is_not_evidence():
+    # run_checks.py stamps each row with the hash of the source it compiled; a row of an
+    # earlier program (the reproducer before a reduction, an old control) is dropped, and a
+    # row without a stamp is kept
+    rows = [{"case": "v", "variant": "repro", "sha": "aaa"}, {"case": "v", "variant": "repro", "sha": "old"},
+            {"case": "v", "variant": "control", "sha": "old"}, {"case": "v", "variant": "repro"},
+            {"case": "derived", "variant": "repro", "sha": "any"}]
+    kept = M.current_rows(rows, {("v", "repro"): "aaa", ("v", "control"): "ccc"})
+    assert kept == [rows[0], rows[3], rows[4]]
+
+
+def test_vendor_check_sources_are_built_from_their_findings(tmp_path):
+    # src/ and cases.json are what build.py makes from cases.yaml and the findings now: a
+    # reduced finding whose case still edits or expects the old program fails here
+    import build as CB
+    shutil.copy(M.CHECKS / "cases.yaml", tmp_path / "cases.yaml")
+    here = CB.HERE
+    try:
+        CB.HERE = tmp_path
+        CB.cmd_src()
+    finally:
+        CB.HERE = here
+    assert (tmp_path / "cases.json").read_text() == (M.CHECKS / "cases.json").read_text()
+    built = {p.relative_to(tmp_path): p.read_bytes() for p in (tmp_path / "src").rglob("*") if p.is_file()}
+    for rel, text in built.items():
+        assert (M.CHECKS / rel).read_bytes() == text, f"{rel} is stale: python3 -I data/vendor/checks/build.py src"
