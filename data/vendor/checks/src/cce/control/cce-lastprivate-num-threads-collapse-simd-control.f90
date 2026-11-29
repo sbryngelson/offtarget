@@ -1,15 +1,11 @@
-program lastprivate_collapse_simd
+program p
   implicit none
-  integer :: i, j, lin
-  integer(8) :: lp
+  integer :: i, lp
   lp = 0
-  !$omp target teams distribute parallel do simd collapse(2) private(lin) lastprivate(lp)
-  do i = 1, 16
-    do j = 1, 8
-      lin = (i - 1) * 8 + j
-      lp = lin
-    end do
+  !$omp target teams distribute parallel do lastprivate(lp)
+  do i = 1, 200
+    lp = i
   end do
-  !$omp end target teams distribute parallel do simd
+  !$omp end target teams distribute parallel do
   print '(a,i0)', 'lp= ', lp
-end program lastprivate_collapse_simd
+end program p

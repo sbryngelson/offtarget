@@ -1734,10 +1734,10 @@
   modes: [1, 0]
   arch: [gfx942, gfx90a]
   symptom: wrong
-  expect: "out:lp= 128"
+  expect: "out:lp= 200"
   control:
-    what: "num_threads(32) removed"
-    edits: [[" lastprivate(lp) num_threads(32)", " lastprivate(lp)"]]
+    what: "num_threads(2) removed"
+    edits: [[" lastprivate(lp) num_threads(2)", " lastprivate(lp)"]]
 
 - id: cce-c-flto-offload-dropped
   vendor: hpe
